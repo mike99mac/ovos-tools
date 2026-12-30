@@ -22,7 +22,7 @@ function usage
   echo "  -x|--debug        Print commands and arguments as they are executed"
   echo ""
   exit 51
-}
+ }                                         # usage()
 
 #+--------------------------------------------------------------------------+
 function parseArgs
@@ -51,7 +51,7 @@ function parseArgs
     esac
     shift
   done
- }
+ }                                         # parseArgs()
 
 #+--------------------------------------------------------------------------+
 function getPlatform
@@ -65,7 +65,7 @@ function getPlatform
   if [ "$platform" != "Raspberry Pi" ] && [ "$platform" != "NVIDIA Jetson" ]; then
     echo "WARNING: Only Nvidia Jetson and Raspberry Pi platforms are supported."
   fi
- }
+ }                                         # getPlatform()
 
 #+--------------------------------------------------------------------------+
 function checkOvosTools
@@ -80,7 +80,7 @@ function checkOvosTools
     echo "ERROR: Did not find ovos-tools in $baseDir"
     exit 1
   fi
- }
+ }                                         # checkOvosTools()
 
 #+--------------------------------------------------------------------------+
 function runCmd
@@ -101,7 +101,7 @@ function runCmd
   else
     echo "Command was successful!" 
   fi
- }
+ }                                         # runCmd()
 
 #+--------------------------------------------------------------------------+
 function configMpd
@@ -175,6 +175,51 @@ EOF
     echo "$numSongs music files found"
   fi
  }                                         # configMpd()
+
+#+--------------------------------------------------------------------------+
+function installIedit
+# Install iedit - z/VM XEDIT clone for Linux by Cheyenne Wills
+#+--------------------------------------------------------------------------+
+ {
+  : SOURCE: ${BASH_SOURCE}
+  : STACK:  ${FUNCNAME[@]}
+
+  ARMtarBall=iedit-2.0.1-20261228-linux-arm64.tar.gz # iedit tar ball for Raspberry Pi (ARM)
+  configDir=$HOME/.config/iedit                      # configuration directory
+  ieditCmd=/usr/local/sbin/iedit                     # iedit command
+  ieditProfile=$configDir/iedit.profile              # iedit profile
+  cd /opt
+  runCmd sudo wget https://github.com/CheyenneWills/iedit/releases/download/iedit-2.0.1/$ARMtarBall
+  runCmd sudo tar xzf $ARMtarBall
+  if [ ! -f $ieditCmd ]; then
+    runCmd sudo ln -s /opt/iedit/bin/iedit $ieditCmd # add it to $PATH
+  fi
+  if [ ! -d $configDir ]; then             # config dir does not exist
+    echo "creatring configuration directory $configDir"
+    runCmd mkdir $configDir
+  fi
+  if [ ! -f $ieditProfile ]; then          # no default XEDIT profile - create one
+    echo "Creating iedit profile $ieditProfile"
+    runCmd tee $ieditProfile <<'EOF'
+/* profile.iedit with settings similar to MAINT's */
+'SET NUM ON'
+'SET NULLS ON'
+'SET CASE M I'
+'SET SERIAL OFF'
+'SET PF3 QUIT'
+'SET PF9 SPLTJOIN'
+'SET PF10 RIGHT 10'
+'SET PF11 LEFT 10'
+'SET PF12 ?'
+'SET CMDLINE BOTTOM'
+'SET CURLINE ON 3'
+'SET SCALE OFF'
+'SET STAY ON'
+'SET COLOR FILEAREA TURQUOISE'
+'SET COLOR GAP ON BLACK'
+EOF
+  fi
+ }                                         # installIedit()
 
 #+--------------------------------------------------------------------------+
 function installCoreqs
@@ -287,7 +332,8 @@ function installCoreqs
     sudo chgrp users /mnt/share
     sudo chmod 777 /mnt/share
   fi
- }
+  installIedit                             # not really a coreq, but another tool in the box
+ }                                         # installCoreqs() 
 
 # global variables
 timeStamp=$(date +"%y-%m-%d-%H-%M-%S")   
@@ -300,7 +346,7 @@ parseArgs "$@"
 checkOvosTools
 installDir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 sudo mkdir -p /usr/local/sbin
-sudo cp --preserve=mode,timestamps "$installDir"/* /usr/local/sbin
+# sudo cp --preserve=mode,timestamps "$installDir"/* /usr/local/sbin
 echo "Running install1 on $timeStamp to configure minimy ..." > "$outFile"
 installCoreqs
 let min=$SECONDS/60
@@ -310,3 +356,4 @@ if [ $sec -lt 10 ]; then
 fi
 echo "Successfully installed co-reqs for minimy in $min:$sec" | tee -a "$outFile"
 echo "Log file: $outFile"
+
