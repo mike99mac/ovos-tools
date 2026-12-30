@@ -185,9 +185,9 @@ function installIedit
   : STACK:  ${FUNCNAME[@]}
 
   ARMtarBall=iedit-2.0.1-20261228-linux-arm64.tar.gz # iedit tar ball for Raspberry Pi (ARM)
-  configDir=$HOME/.config/iedit                      # configuration directory
+  configDir=/etc/iedit                               # configuration directory
   ieditCmd=/usr/local/sbin/iedit                     # iedit command
-  ieditProfile=$configDir/iedit.profile              # iedit profile
+  ieditProfile=$configDir/profile.iedit              # iedit profile
   cd /opt
   runCmd sudo wget https://github.com/CheyenneWills/iedit/releases/download/iedit-2.0.1/$ARMtarBall
   runCmd sudo tar xzf $ARMtarBall
@@ -196,12 +196,12 @@ function installIedit
   fi
   if [ ! -d $configDir ]; then             # config dir does not exist
     echo "creatring configuration directory $configDir"
-    runCmd mkdir $configDir
+    runCmd sudo mkdir $configDir
   fi
   if [ ! -f $ieditProfile ]; then          # no default XEDIT profile - create one
     echo "Creating iedit profile $ieditProfile"
-    runCmd tee $ieditProfile <<'EOF'
-/* profile.iedit with settings similar to MAINT's */
+    runCmd sudo tee $ieditProfile <<'EOF'
+/* profile.iedit with settings similar to MAINT's PROFILE XEDIT */
 'SET NUM ON'
 'SET NULLS ON'
 'SET CASE M I'
@@ -217,6 +217,8 @@ function installIedit
 'SET STAY ON'
 'SET COLOR FILEAREA TURQUOISE'
 'SET COLOR GAP ON BLACK'
+'SET KEY TAB FIELDNEXT'
+'SET KEY BTAB FIELDPREV'
 EOF
   fi
  }                                         # installIedit()
